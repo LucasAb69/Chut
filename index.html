@@ -35,7 +35,7 @@ html.t-light{color-scheme:light!important}html.t-dark{color-scheme:dark!importan
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-#app{max-width:560px;margin:auto;padding:0 18px 48px}
+#app{max-width:560px;margin:auto;padding:0 18px 96px}
 #app{padding-top:env(safe-area-inset-top)}
 h1,h2,h3,.brand b,.big-n{font-family:Fredoka,Nunito,sans-serif;font-weight:600;letter-spacing:-.01em}
 h1{font-size:34px;line-height:1.08;margin:0;text-wrap:balance}
@@ -134,7 +134,7 @@ details.past summary::before{content:"▸ "}details.past[open] summary::before{c
 .ready{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ready span{background:var(--soft);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700;color:#fff}.ready span.no{opacity:.55;text-decoration:line-through}
 .code{font:700 34px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-align:center;background:var(--soft);border-radius:16px;padding:16px 8px;margin:14px 0;white-space:nowrap}
 .scrim{position:fixed;inset:0;background:rgba(20,14,28,.5);z-index:8;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .25s ease-out}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 20px calc(80px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
 .sheet h2{margin:4px 0 8px}
@@ -489,13 +489,13 @@ function drawSheet(){if(!sheet)return;const s=sheet,m=s.mode;let h='';
     <button class="btn" type="button" id="doRename">Changer mon prénom</button>
     <label class="l" style="margin-top:22px">Mon compte</label>
     ${isAnon?`<p class="lead" style="font-size:16px;margin-bottom:10px">Ton compte est lié à ce téléphone. Sécurise-le avec Google pour le retrouver si tu changes de téléphone.</p><button class="btn pri" type="button" id="gLink">Sécuriser mon compte avec Google</button>`
-      :`<div class="lines"><div><span>Connecté avec Google</span><b>${esc((auth&&auth.currentUser&&auth.currentUser.email)||'')}</b></div></div><button class="btn" type="button" id="gOut">Se déconnecter</button>`}
+      :`<div class="lines"><span>Connecté avec Google</span><b style="overflow-wrap:anywhere;white-space:normal">${esc((auth&&auth.currentUser&&auth.currentUser.email)||'')}</b></div><button class="btn" type="button" id="gOut">Se déconnecter</button>`}
     <label class="l" style="margin-top:22px">Apparence</label>
     <div class="choice" style="grid-template-columns:repeat(3,minmax(0,1fr))">
     <button type="button" data-theme="auto" aria-pressed="${th==='auto'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>Comme mon téléphone</button>
     <button type="button" data-theme="light" aria-pressed="${th==='light'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Clair</button>
     <button type="button" data-theme="dark" aria-pressed="${th==='dark'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Sombre</button></div>
-    <div class="stack"><button class="btn" type="button" id="howto2">Revoir l’explication</button><button class="btn pri" type="button" data-close>Fermer</button></div><p class="lead" style="text-align:center;font-size:14px;margin-top:14px">Chut ! · version 1.3</p></div>`}
+    <div class="stack"><button class="btn" type="button" id="howto2">Revoir l’explication</button><button class="btn pri" type="button" data-close>Fermer</button></div><p class="lead" style="text-align:center;font-size:14px;margin-top:14px">Chut ! · version 1.4</p></div>`}
   else if(m==='switchacc'){h=`<div class="sheet"><div class="grab"></div><h2>Ce compte Google est déjà utilisé</h2><p class="lead">Il est déjà lié à un autre compte Chut !. Tu peux te connecter avec, mais ce que tu as fait sur ce téléphone sans compte ne sera pas repris.</p><div class="stack"><button class="btn pri" type="button" id="gIn">Me connecter avec ce compte</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
   else if(m==='delevent'){h=`<div class="sheet"><div class="grab"></div><h2>Supprimer « ${esc(gName(evG))} » ?</h2><p class="lead">L’événement disparaîtra pour tous ses membres, avec toutes les listes, les réservations et le tirage au sort. Impossible de revenir en arrière.</p><div class="stack"><button class="btn pri" type="button" id="doDelG">Oui, supprimer pour tout le monde</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
   else if(m==='leave'){h=`<div class="sheet"><div class="grab"></div><h2>Quitter « ${esc(gName(evG))} » ?</h2><p class="lead">Ta liste dans cet événement sera supprimée et tes réservations annulées.</p><div class="stack"><button class="btn pri" type="button" id="doLeave">Oui, quitter</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
