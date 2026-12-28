@@ -483,7 +483,7 @@ function drawSheet(){if(!sheet)return;const s=sheet,m=s.mode;let h='';
     ${isSanta(evG)?`<label class="l" for="gb">Budget par cadeau <small>(en euros)</small></label><input class="in" id="gb" maxlength="8" inputmode="decimal" value="${esc(budget(evG)?String(budget(evG)).replace('.',','):'')}" placeholder="Ex. : 20">`:''}
     ${an?`<label class="l" for="gs">C’est pour qui ?</label><select class="in" id="gs"><option value="">Pas encore choisi</option>${[...gMem,...people(evG).map(p=>p.id)].map(id=>`<option value="${esc(id)}"${id===st?' selected':''}>${esc(nameOf(id))}${id===me?' (moi)':''}</option>`).join('')}</select>`:''}
     <div class="stack"><button class="btn pri" type="submit">Enregistrer</button><button class="btn" type="button" data-close>Annuler</button></div>
-    <div class="stack" style="margin-top:28px"><button class="btn danger" type="button" id="leaveG">Quitter cet événement</button></div></form>`}
+    <div class="stack" style="margin-top:28px">${g.by===me?'<button class="btn danger" type="button" id="delG">Supprimer l’événement pour tout le monde</button>':''}<button class="btn danger" type="button" id="leaveG">Quitter cet événement</button></div></form>`}
   else if(m==='profile'){const th=prefs.theme||'auto';
     h=`<div class="sheet"><div class="grab"></div><h2>Mon profil</h2><div class="lines"><div><span>Prénom</span><b>${esc(members[me]?members[me].name:'')}</b></div></div>
     <button class="btn" type="button" id="doRename">Changer mon prénom</button>
@@ -495,8 +495,9 @@ function drawSheet(){if(!sheet)return;const s=sheet,m=s.mode;let h='';
     <button type="button" data-theme="auto" aria-pressed="${th==='auto'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>Comme mon téléphone</button>
     <button type="button" data-theme="light" aria-pressed="${th==='light'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Clair</button>
     <button type="button" data-theme="dark" aria-pressed="${th==='dark'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Sombre</button></div>
-    <div class="stack"><button class="btn" type="button" id="howto2">Revoir l’explication</button><button class="btn pri" type="button" data-close>Fermer</button></div><p class="lead" style="text-align:center;font-size:14px;margin-top:14px">Chut ! · version 1.2</p></div>`}
+    <div class="stack"><button class="btn" type="button" id="howto2">Revoir l’explication</button><button class="btn pri" type="button" data-close>Fermer</button></div><p class="lead" style="text-align:center;font-size:14px;margin-top:14px">Chut ! · version 1.3</p></div>`}
   else if(m==='switchacc'){h=`<div class="sheet"><div class="grab"></div><h2>Ce compte Google est déjà utilisé</h2><p class="lead">Il est déjà lié à un autre compte Chut !. Tu peux te connecter avec, mais ce que tu as fait sur ce téléphone sans compte ne sera pas repris.</p><div class="stack"><button class="btn pri" type="button" id="gIn">Me connecter avec ce compte</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
+  else if(m==='delevent'){h=`<div class="sheet"><div class="grab"></div><h2>Supprimer « ${esc(gName(evG))} » ?</h2><p class="lead">L’événement disparaîtra pour tous ses membres, avec toutes les listes, les réservations et le tirage au sort. Impossible de revenir en arrière.</p><div class="stack"><button class="btn pri" type="button" id="doDelG">Oui, supprimer pour tout le monde</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
   else if(m==='leave'){h=`<div class="sheet"><div class="grab"></div><h2>Quitter « ${esc(gName(evG))} » ?</h2><p class="lead">Ta liste dans cet événement sera supprimée et tes réservations annulées.</p><div class="stack"><button class="btn pri" type="button" id="doLeave">Oui, quitter</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
   $('#sheet').innerHTML=`<div class="scrim" id="scrim">${h}</div>`;
   setTimeout(()=>{const f=$('#sheet input.in');if(f&&['item','join','share'].includes(m)&&!s.id)f.focus()},260)}
@@ -562,7 +563,7 @@ function unwatchGroup(g){const S=gS[g];if(!S)return;S.doc();S.mem();S.items();Ob
 function subscribeAll(){const gs=prefs.groups;
   for(const g of Object.keys(gS))if(!gs.includes(g))unwatchGroup(g);
   for(const g of gs)if(!gS[g]){const S=gS[g]={h:{}};
-    S.doc=db.doc('groups/'+g).onSnapshot(s=>{if(s.exists){gInfo[g]=s.data();syncBuckets(g);render()}},er=>console.error(er));
+    S.doc=db.doc('groups/'+g).onSnapshot(s=>{if(s.exists){gInfo[g]=s.data();syncBuckets(g);render()}else if(!s.metadata.fromCache)groupGone(g)},er=>console.error(er));
     S.mem=db.collection('groups/'+g+'/members').onSnapshot(q=>{memBy[g]=q.docs.map(d=>d.id);memBy[g].forEach(watchUser);syncBuckets(g);rebuild()},er=>console.error(er));
     S.items=db.collection('items').where('gid','==',g).onSnapshot(q=>{const o={};q.docs.forEach(d=>{const x=d.data();if(typeof x.name==='string'&&typeof x.owner==='string')o[d.id]={id:d.id,d:x}});itemsBy[g]=o;rebuild()},er=>console.error(er))}
   rebuild()}
@@ -588,6 +589,18 @@ async function joinGroup(raw){const c=String(raw).toUpperCase().replace(/[^A-Z0-
   if(!prefs.groups.includes(g)){await db.doc('groups/'+g+'/members/'+me).set({joined:Date.now()});prefs.groups=[...prefs.groups,g];await savePrefs()}
   const gd=await db.doc('groups/'+g).get();if(gd.exists)gInfo[g]=gd.data();subscribeAll();
   openEvent(g);toast('Bienvenue dans « '+gName(g)+' » !');return true}
+function groupGone(g){if(!prefs.groups.includes(g))return;const n=gName(g);delete gInfo[g];prefs.groups=prefs.groups.filter(x=>x!==g);if(prefs.current===g)prefs.current=null;
+  if(evG===g&&screen==='event'){screen='home';closeEvent();closeSheet()}subscribeAll();savePrefs().catch(er=>console.error(er));toast('« '+n+' » a été supprimé par son créateur')}
+async function deleteGroup(g){busy=true;
+  try{const info=gInfo[g]||{};
+    for(const i of itemsOf(g))await db.doc('items/'+i.id).delete();
+    try{await db.doc('groups/'+g+'/santa/draw').delete()}catch(er){console.error(er)}
+    if(info.code){try{await db.doc('codes/'+info.code).delete()}catch(er){console.error(er)}}
+    prefs.groups=prefs.groups.filter(x=>x!==g);prefs.current=null;await savePrefs();screen='home';closeEvent();unwatchGroup(g);
+    await db.doc('groups/'+g).delete();
+    try{await db.doc('groups/'+g+'/members/'+me).delete()}catch(er){console.error(er)}
+    delete gInfo[g];subscribeAll();toast('Événement supprimé')}
+  catch(er){fail(er)}finally{busy=false}}
 async function leaveGroup(g){busy=true;
   try{for(const i of itemsOf(g)){const d=i.d,gg=grp(d),rr=resvRef(i);
       if(d.owner===me)await db.doc('items/'+i.id).delete();
@@ -634,6 +647,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='editG'){openSheet({mode:'editgroup'});return}
   if(t.id==='leaveG'){openSheet({mode:'leave'});return}
   if(t.id==='doLeave'){const g=evG;closeSheet();leaveGroup(g);return}
+  if(t.id==='delG'){openSheet({mode:'delevent'});return}
+  if(t.id==='doDelG'){const g=evG;closeSheet();deleteGroup(g);return}
   if(t.id==='copyCode'){const c=(gInfo[evG]||{}).code;try{await navigator.clipboard.writeText(c);toast('Code copié, tu peux le coller dans un message')}catch{toast('Le code : '+c)}return}
   if('addfor' in t.dataset){openSheet({mode:'item',id:null,owner:t.dataset.addfor||me,name:'',url:'',price:'',photo:'',qty:1});return}
   if(t.dataset.ed){const it=allItems.find(i=>i.id===t.dataset.ed);if(it)openSheet({mode:'item',id:it.id,owner:it.d.owner,qty:qtyOf(it.d),name:it.d.name,url:it.d.url||'',price:price(it.d)?String(price(it.d)).replace('.',','):'',photo:it.d.photo||''});return}
