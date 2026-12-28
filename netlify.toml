@@ -1,0 +1,11 @@
+# Netlify publie directement les fichiers de ce dossier (pas de construction)
+[build]
+  publish = "."
+  command = ""
+
+# Les règles de sécurité Firestore ne sont pas servies sur le site
+[[redirects]]
+  from = "/firestore.rules"
+  to = "/"
+  status = 404
+  force = true
