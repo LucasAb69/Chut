@@ -466,7 +466,7 @@ function drawSheet(){if(!sheet)return;const s=sheet,m=s.mode;let h='';
     ${ty==='santa'?`<label class="l" for="gb">Budget par cadeau <small>(en euros, facultatif)</small></label><input class="in" id="gb" maxlength="8" inputmode="decimal" value="${esc(s.budget||'')}" placeholder="Ex. : 20">`:''}
     ${DESC[ty]?`<p class="lead" style="margin-top:12px;font-size:16px">${DESC[ty]}</p>`:''}
     <div class="stack"><button class="btn pri" type="submit">Créer l’événement</button><button class="btn" type="button" data-close>Annuler</button></div></form>`}
-  else if(m==='join'){h=`<form class="sheet" id="fJoin"><div class="grab"></div><h2>J’ai reçu un code</h2><p class="lead">Entre le code qu’on t’a envoyé, par exemple NOEL-4K7P.</p>
+  else if(m==='join'){h=`<form class="sheet" id="fJoin"><div class="grab"></div><h2>J’ai reçu un code</h2><p class="lead">Entre le code qu’on t’a envoyé, par exemple ANNIV-4K7P.</p>
     <label class="l" for="gc">Le code</label><input class="in" id="gc" maxlength="12" required autocapitalize="characters" autocomplete="off" style="font:700 24px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase">
     <div class="stack"><button class="btn pri" type="submit">Rejoindre</button><button class="btn" type="button" data-close>Annuler</button></div></form>`}
   else if(m==='invite'){const c=(gInfo[evG]||{}).code||'';
@@ -495,7 +495,7 @@ function drawSheet(){if(!sheet)return;const s=sheet,m=s.mode;let h='';
     <button type="button" data-theme="auto" aria-pressed="${th==='auto'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>Comme mon téléphone</button>
     <button type="button" data-theme="light" aria-pressed="${th==='light'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Clair</button>
     <button type="button" data-theme="dark" aria-pressed="${th==='dark'}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Sombre</button></div>
-    <div class="stack"><button class="btn" type="button" id="howto2">Revoir l’explication</button><button class="btn pri" type="button" data-close>Fermer</button></div><p class="lead" style="text-align:center;font-size:14px;margin-top:14px">Chut ! · version 1.1</p></div>`}
+    <div class="stack"><button class="btn" type="button" id="howto2">Revoir l’explication</button><button class="btn pri" type="button" data-close>Fermer</button></div><p class="lead" style="text-align:center;font-size:14px;margin-top:14px">Chut ! · version 1.2</p></div>`}
   else if(m==='switchacc'){h=`<div class="sheet"><div class="grab"></div><h2>Ce compte Google est déjà utilisé</h2><p class="lead">Il est déjà lié à un autre compte Chut !. Tu peux te connecter avec, mais ce que tu as fait sur ce téléphone sans compte ne sera pas repris.</p><div class="stack"><button class="btn pri" type="button" id="gIn">Me connecter avec ce compte</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
   else if(m==='leave'){h=`<div class="sheet"><div class="grab"></div><h2>Quitter « ${esc(gName(evG))} » ?</h2><p class="lead">Ta liste dans cet événement sera supprimée et tes réservations annulées.</p><div class="stack"><button class="btn pri" type="button" id="doLeave">Oui, quitter</button><button class="btn" type="button" data-close>Annuler</button></div></div>`}
   $('#sheet').innerHTML=`<div class="scrim" id="scrim">${h}</div>`;
@@ -571,15 +571,19 @@ function openEvent(g){closeEvent();gMem=memBy[g]||[];evG=g;person=null;screen='e
   unsubS=db.doc('groups/'+g+'/santa/draw').onSnapshot(s=>{santa=s.exists?s.data():null;revealed=!hiddenNow&&!!(santa&&prefs.seen&&prefs.seen[g]===santa.at);decryptSanta()},er=>console.error(er));
   const vis=tabsFor(g);evTab=vis[0];
   prefs.current=g;savePrefs().catch(er=>console.error(er));render();window.scrollTo(0,0)}
-function newCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return 'NOEL-'+s}
-async function createGroup(o){let code;for(let i=0;i<8;i++){code=newCode();const q=await db.doc('codes/'+code).get();if(!q.exists)break}
+const CODE_PFX={noel:'NOEL',anniv:'ANNIV',santa:'SANTA',bapteme:'BAPT',naissance:'NAIS'};
+function newCode(type){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[rnd(A.length)];return (CODE_PFX[type]||'NOEL')+'-'+s}
+async function createGroup(o){let code;for(let i=0;i<8;i++){code=newCode(o.type);const q=await db.doc('codes/'+code).get();if(!q.exists)break}
   const info={name:o.name,lieu:o.lieu,code,type:o.type,date:o.date,star:o.star,budget:o.budget,people:o.people||[],excl:[]};
   const ref=db.collection('groups').doc();await ref.set({...info,created:Date.now(),by:me});
   await db.doc('groups/'+ref.id+'/members/'+me).set({joined:Date.now()});
   await db.doc('codes/'+code).set({gid:ref.id,by:me});
   gInfo[ref.id]=info;prefs.groups=[...prefs.groups,ref.id];await savePrefs();subscribeAll();openEvent(ref.id);openSheet({mode:'invite'})}
-async function joinGroup(raw){let c=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.startsWith('NOEL'))c=c.slice(4);
-  const q=await db.doc('codes/NOEL-'+c).get();if(!q.exists||!q.data().gid){toast('Ce code n’existe pas, vérifie-le');return false}
+async function joinGroup(raw){const c=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!c){toast('Écris le code reçu');return false}
+  const pf=Object.values(CODE_PFX).find(p=>c.startsWith(p)&&c.length>p.length);
+  const tries=pf?[pf+'-'+c.slice(pf.length)]:Object.values(CODE_PFX).map(p=>p+'-'+c);
+  let q=null;for(const k of tries){const r=await db.doc('codes/'+k).get();if(r.exists&&r.data().gid){q=r;break}}
+  if(!q){toast('Ce code n’existe pas, vérifie-le');return false}
   const g=q.data().gid;
   if(!prefs.groups.includes(g)){await db.doc('groups/'+g+'/members/'+me).set({joined:Date.now()});prefs.groups=[...prefs.groups,g];await savePrefs()}
   const gd=await db.doc('groups/'+g).get();if(gd.exists)gInfo[g]=gd.data();subscribeAll();
